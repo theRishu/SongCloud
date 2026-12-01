@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:I[97367,["/SongCloud/_next/static/chunks/ff1a16fafef87110.js","/SongCloud/_next/static/chunks/d2be314c3ece3fbe.js"],"ViewportBoundary"]
+3:I[97367,["/SongCloud/_next/static/chunks/ff1a16fafef87110.js","/SongCloud/_next/static/chunks/d2be314c3ece3fbe.js"],"MetadataBoundary"]
+4:"$Sreact.suspense"
+5:I[27201,["/SongCloud/_next/static/chunks/ff1a16fafef87110.js","/SongCloud/_next/static/chunks/d2be314c3ece3fbe.js"],"IconMark"]
+0:{"buildId":"J6U0Rq4oVeSg9vzqICEmT","rsc":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L2",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","div",null,{"hidden":true,"children":["$","$L3",null,{"children":["$","$4",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"SongCloud | Premium Music"}],["$","meta","1",{"name":"description","content":"High-quality music streaming experience."}],["$","link","2",{"rel":"icon","href":"/SongCloud/icon.svg?icon.750e87b2.svg","sizes":"any","type":"image/svg+xml"}],["$","$L5","3",{}]]}]}]}],null]}],"loading":null,"isPartial":false}
