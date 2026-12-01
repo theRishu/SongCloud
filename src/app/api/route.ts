@@ -256,7 +256,7 @@ export async function GET(req: NextRequest) {
             <h3 style="margin: 0 0 1.5rem 0; font-size: 1.5rem;">How it works (Technical Flow)</h3>
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #94a3b8; line-height: 1.8;">
                 <div style="margin-bottom: 1rem;">1. <span style="color: #fff;">Scrape:</span> Playlist structure is extracted via embed-player bypass to avoid 429s.</div>
-                <div style="margin-bottom: 1rem;">2. <span style="color: #fff;">Enrich:</span> IDs are verified against Spotify & MusicBrainz for Hi-Res Art and Official MBIDs.</div>
+                <div style="margin-bottom: 1rem;">2. <span style="color: #fff;">Enrich:</span> Every track is matched on JioSaavn and streamed from the JioSaavn CDN.</div>
                 <div style="margin-bottom: 1rem;">3. <span style="color: #fff;">Resolve:</span> Audio is sourced from Tidal (LOSSLESS) or JioSaavn (320kbps).</div>
                 <div>4. <span style="color: #fff;">Secure:</span> Preview URLs from Spotify are strictly filtered and discarded.</div>
             </div>

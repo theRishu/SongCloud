@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE } from "@/lib/apiBase";
 import { useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import dlStyles from "./SpotifyDownload.module.css";
@@ -67,8 +68,8 @@ export default function SpotifyDownloadPage() {
       const cleanedUrl = url.trim();
       const isIdOnly = /^[a-zA-Z0-9]{22}$/.test(cleanedUrl);
       const apiEndpoint = isIdOnly 
-        ? `/api/spotify-download/${cleanedUrl}` 
-        : `/api/spotify-download?id=${encodeURIComponent(cleanedUrl)}`;
+        ? `${API_BASE}/api/spotify-download/${cleanedUrl}` 
+        : `${API_BASE}/api/spotify-download?id=${encodeURIComponent(cleanedUrl)}`;
 
       const res = await fetch(apiEndpoint);
       const data = await res.json();

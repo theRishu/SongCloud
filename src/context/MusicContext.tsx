@@ -1,6 +1,7 @@
 
 "use client";
 
+import { API_BASE } from "@/lib/apiBase";
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 
 interface Song {
@@ -337,7 +338,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
                 const artistText = normalized.artists || "";
                 if (artistText) params.set("artists", artistText);
             }
-            const res = await fetch(`/api/song?${params.toString()}`);
+            const res = await fetch(`${API_BASE}/api/song?${params.toString()}`);
             const data: unknown = await res.json().catch(() => null);
             const obj = data as Record<string, unknown> | null;
             const mediaUrl = typeof obj?.mediaUrl === "string" ? obj.mediaUrl : null;
@@ -588,7 +589,7 @@ export function MusicProvider({ children }: { children: React.ReactNode }) {
                 const artistText = song.artists || "";
                 if (artistText) params.set("artists", artistText);
             }
-            const res = await fetch(`/api/song?${params.toString()}`);
+            const res = await fetch(`${API_BASE}/api/song?${params.toString()}`);
             const data: unknown = await res.json();
             const obj = data as Record<string, unknown> | null;
             url = typeof obj?.mediaUrl === "string" ? obj.mediaUrl : undefined;

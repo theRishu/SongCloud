@@ -1,6 +1,6 @@
 export const API_VERSION = "1.2.0" as const;
 
-export const API_FEATURES = ["Multi-Source Search", "MusicBrainz Integration", "YouTube Metadata (yt-dlp)", "High-Fidelity Resolution", "Spotify Bulk Downloader"] as const;
+export const API_FEATURES = ["JioSaavn Search", "JioSaavn CDN Audio (up to 320kbps)", "Trending & Charts", "Spotify Playlist Import (matched on JioSaavn)"] as const;
 
 export const API_ENDPOINTS = [
   {
@@ -17,7 +17,7 @@ export const API_ENDPOINTS = [
     path: "/api/search",
     method: "GET",
     params: ["q", "limit?", "lang?"],
-    description: "Search tracks. Uses MusicBrainz for English, JioSaavn for Hindi, and yt-dlp for enrichment.",
+    description: "Search tracks on JioSaavn.",
   },
   {
     path: "/api/trending",

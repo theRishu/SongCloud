@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE } from "@/lib/apiBase";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
@@ -207,7 +208,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
       }
 
       try {
-        const res = await fetch(`/api/trending?limit=15`);
+        const res = await fetch(`${API_BASE}/api/trending?limit=15`);
         const data: unknown = await res.json();
         if (!Array.isArray(data)) return;
 
@@ -243,7 +244,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
 
         setIsSearching(true);
         try {
-          const res = await fetch(`/api/chart?id=${encodeURIComponent(chartId)}&limit=50`);
+          const res = await fetch(`${API_BASE}/api/chart?id=${encodeURIComponent(chartId)}&limit=50`);
           const data: unknown = await res.json().catch(() => null);
 
           if (!res.ok) {
@@ -284,7 +285,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
 
         setIsSearching(true);
         try {
-          const res = await fetch(`/api/chart?id=${encodeURIComponent(chartMatch.id)}&limit=50`);
+          const res = await fetch(`${API_BASE}/api/chart?id=${encodeURIComponent(chartMatch.id)}&limit=50`);
           const data: unknown = await res.json().catch(() => null);
 
           if (!res.ok) {
@@ -326,7 +327,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
       setIsSearching(true);
 
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&lang=${activeLang}`);
+        const res = await fetch(`${API_BASE}/api/search?q=${encodeURIComponent(query)}&lang=${activeLang}`);
         const data: unknown = await res.json();
         if (!Array.isArray(data)) {
           setResults([]);
@@ -369,7 +370,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
 
     setIsSearching(true);
     try {
-      const res = await fetch(`/api/chart?id=${encodeURIComponent(item.id)}&limit=50`);
+      const res = await fetch(`${API_BASE}/api/chart?id=${encodeURIComponent(item.id)}&limit=50`);
       const data: unknown = await res.json().catch(() => null);
 
       if (!res.ok) {
@@ -401,7 +402,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
     setImportError(null);
     setIsImporting(true);
     try {
-      const res = await fetch(`/api/playlist?id=${encodeURIComponent(raw)}&limit=2000`);
+      const res = await fetch(`${API_BASE}/api/playlist?id=${encodeURIComponent(raw)}&limit=2000`);
       const data: unknown = await res.json().catch(() => null);
 
       if (!res.ok) {
@@ -429,7 +430,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
 
       addManyToPlaylist(targetId, songs);
       closeImport();
-      router.push(`/playlists/${targetId}`);
+      router.push(`/playlists/view?id=${encodeURIComponent(targetId)}`);
 
       const total = typeof obj.total === "number" ? obj.total : songs.length;
       const truncated = Boolean(obj.truncated);
@@ -466,7 +467,7 @@ export default function SearchBar({ onOpenSidebar }: SearchBarProps) {
     addToPlaylist(id, toSong(songToAdd));
     closeAddSong();
     showToast(`Created "${cleaned}"`, "success");
-    router.push(`/playlists/${id}`);
+    router.push(`/playlists/view?id=${encodeURIComponent(id)}`);
   }, [addToPlaylist, closeAddSong, createPlaylist, newPlaylistName, router, showToast, songToAdd]);
 
   return (

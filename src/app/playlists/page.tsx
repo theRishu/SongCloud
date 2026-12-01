@@ -1,5 +1,6 @@
 "use client";
 
+import { API_BASE } from "@/lib/apiBase";
 import { useMemo, useState } from "react";
 import { Menu, PlusCircle, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
@@ -49,7 +50,7 @@ export default function PlaylistsPage() {
     const name = prompt("Playlist name:");
     if (!name) return;
     const id = createPlaylist(name);
-    router.push(`/playlists/${id}`);
+    router.push(`/playlists/view?id=${encodeURIComponent(id)}`);
   };
 
   const importFromSpotify = async () => {
@@ -61,8 +62,8 @@ export default function PlaylistsPage() {
       const cleaned = raw.trim();
       const isIdOnly = /^[a-zA-Z0-9]{22}$/.test(cleaned);
       const apiEndpoint = isIdOnly 
-        ? `/api/spotify-download/${cleaned}` 
-        : `/api/spotify-download?id=${encodeURIComponent(cleaned)}`;
+        ? `${API_BASE}/api/spotify-download/${cleaned}` 
+        : `${API_BASE}/api/spotify-download?id=${encodeURIComponent(cleaned)}`;
 
       const res = await fetch(apiEndpoint);
       const data: unknown = await res.json().catch(() => null);
@@ -85,7 +86,7 @@ export default function PlaylistsPage() {
 
       const id = createPlaylist(obj.title);
       addManyToPlaylist(id, obj.tracks.map(toSong));
-      router.push(`/playlists/${id}`);
+      router.push(`/playlists/view?id=${encodeURIComponent(id)}`);
     } catch {
       alert("Failed to import playlist");
     } finally {
@@ -138,7 +139,7 @@ export default function PlaylistsPage() {
               <div className={styles.list}>
                 {customPlaylists.map((playlist) => (
                   <div key={playlist.id} className={styles.row}>
-                    <Link href={`/playlists/${playlist.id}`} className={styles.rowLink} title="Open playlist">
+                    <Link href={`/playlists/view?id=${encodeURIComponent(playlist.id)}`} className={styles.rowLink} title="Open playlist">
                       <div className={styles.rowTitle}>{playlist.name}</div>
                       <div className={styles.rowMeta}>{playlist.tracks.length} tracks</div>
                     </Link>

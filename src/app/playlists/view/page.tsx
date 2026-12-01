@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import Image from "next/image";
 import { ArrowLeft, Download, Menu, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import { useMusic } from "@/context/MusicContext";
 import styles from "./page.module.css";
@@ -13,9 +13,19 @@ function safeFilename(name: string) {
   return name.replace(/[^\w.-]+/g, "_").slice(0, 80) || "playlist";
 }
 
+// Playlist IDs live in the browser, so the page reads ?id= instead of a /playlists/<id> path
+// (works on static hosting like GitHub Pages, where unknown paths would 404).
 export default function PlaylistDetailsPage() {
-  const params = useParams<{ id?: string }>();
-  const playlistId = typeof params?.id === "string" ? params.id : Array.isArray(params?.id) ? params.id[0] : "";
+  return (
+    <Suspense fallback={null}>
+      <PlaylistDetails />
+    </Suspense>
+  );
+}
+
+function PlaylistDetails() {
+  const searchParams = useSearchParams();
+  const playlistId = searchParams.get("id") ?? "";
   const router = useRouter();
 
   const { playlists, playQueue, downloadSong, removeFromPlaylist, deletePlaylist, renamePlaylist } = useMusic();

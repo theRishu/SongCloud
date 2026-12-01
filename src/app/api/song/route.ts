@@ -2,7 +2,6 @@ import { NextRequest } from "next/server";
 import { getSongDetails as getJioDetails, searchJioSaavn, resolveFirstValid } from "@/lib/jiosaavn";
 import { MemoryCache } from "@/lib/memoryCache";
 import { errorResponse, jsonResponse, optionsResponse, requireApiKey } from "@/lib/apiHttp";
-import { getBestAudioUrl } from "@/lib/ytdlp";
 
 export const runtime = "nodejs";
 
@@ -43,8 +42,8 @@ export async function GET(req: NextRequest) {
     let result: Record<string, unknown> = {};
     let status = 200;
 
-    // ── Spotify / MusicBrainz resolution (search by title+artist) ──────────────
-    if (type === "spotify_playlist" || type === "musicbrainz") {
+    // ── Spotify / MusicBrainz / old YouTube items: find the same song on JioSaavn by title+artist ──
+    if (type === "spotify_playlist" || type === "musicbrainz" || type === "youtube") {
       const qTitle = searchParams.get("title");
       const qArtists = searchParams.get("artists") || searchParams.get("subtitle");
 
@@ -77,23 +76,6 @@ export async function GET(req: NextRequest) {
         console.error("[song] JioSaavn resolution error:", (e as Error).message);
       }
 
-      // 2️⃣ Fallback: yt-dlp (with timeout built-in)
-      if (!resolved) {
-        const ytData = await getBestAudioUrl(query);
-        if (ytData?.url) {
-          resolved = true;
-          result = {
-            title: qTitle || ytData.title,
-            artists: qArtists || ytData.uploader,
-            image: ytData.thumbnail,
-            mediaUrl: ytData.url,
-            duration: ytData.duration,
-            quality: "High",
-            source: "youtube_yt_dlp",
-          };
-        }
-      }
-
       if (!resolved) {
         status = 404;
         result = { error: "No playable source found for this track." };
@@ -101,17 +83,8 @@ export async function GET(req: NextRequest) {
         return Response.redirect(result.mediaUrl, 302);
       }
 
-    // ── YouTube direct resolution ────────────────────────────────────────────
-    } else if (type === "youtube") {
-      const ytData = await getBestAudioUrl(id);
-      if (!ytData) return errorResponse(req, "YouTube media not found", 404);
-      result = { ...ytData, mediaUrl: ytData.url, source: "youtube_yt_dlp" };
-      if (searchParams.get("redirect") === "true" && typeof result.mediaUrl === "string") {
-        return Response.redirect(result.mediaUrl, 302);
-      }
-
-    // ── JioSaavn direct by ID ────────────────────────────────────────────────
     } else {
+    // ── JioSaavn direct by ID ────────────────────────────────────────────────
       const details = await getJioDetails(id);
       if (!details) return errorResponse(req, "Song not found on JioSaavn", 404);
       result = details as unknown as Record<string, unknown>;

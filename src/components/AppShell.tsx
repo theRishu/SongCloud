@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import Player from "@/components/Player";
 import { useMusic } from "@/context/MusicContext";
@@ -64,7 +64,9 @@ export default function AppShell({
         <div className={styles.blobTwo} />
       </div>
 
-      <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
+      <Suspense fallback={null}>
+        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
+      </Suspense>
 
       <div className={styles.content}>{children({ isSidebarOpen, openSidebar, closeSidebar })}</div>
 

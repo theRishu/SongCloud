@@ -1,6 +1,15 @@
 # SongCloud
 
-Responsive, clean music search + player UI with a small JSON API (search, trending, Spotify playlist fetch).
+Music search + player. Songs, search, trending and charts come from **JioSaavn**; audio streams straight from the **JioSaavn CDN** (up to 320kbps).
+
+| Part | Where | How it's deployed |
+|---|---|---|
+| **Website (UI)** | https://therishu.github.io/SongCloud | `./deploy-pages.sh` builds it and pushes to the `gh-pages` branch (GitHub Pages) |
+| **API** | https://songcloud.167-17-73-245.nip.io/api | `songcloud.service` on the server (`next start` on 127.0.0.1:8086, behind nginx + Let's Encrypt) |
+
+Server update after a code change: `npx next build && sudo systemctl restart songcloud`.
+Server config lives in `.env` (`SONGCLOUD_CORS_ORIGIN=https://therishu.github.io`, optional `SONGCLOUD_API_KEY`, `SPOTIFY_CLIENT_ID/SECRET`).
+Spotify playlist imports are matched track-by-track on JioSaavn.
 
 ## Web (Next.js)
 

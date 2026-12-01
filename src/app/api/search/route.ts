@@ -2,8 +2,6 @@ import { NextRequest } from "next/server";
 import { searchJioSaavn } from "@/lib/jiosaavn";
 import { MemoryCache } from "@/lib/memoryCache";
 import { errorResponse, jsonResponse, optionsResponse, requireApiKey } from "@/lib/apiHttp";
-import { searchMusicBrainz } from "@/lib/musicbrainz";
-import { getYtDlpMetadata } from "@/lib/ytdlp";
 
 export const runtime = "nodejs";
 
@@ -66,43 +64,8 @@ export async function GET(req: NextRequest) {
   if (cached) return jsonResponse(req, cached, { cacheSeconds: 60 });
 
   try {
-    let results: SearchResultItem[] = [];
-
-    if (lang === "en") {
-      // ── English: MusicBrainz first, yt-dlp enrichment only if needed ───────
-      const [mbResults, ytResults] = await Promise.allSettled([
-        searchMusicBrainz(query, limit),
-        // Only start yt-dlp if we expect MB to be thin — fire in parallel
-        getYtDlpMetadata(`${query} official audio`, Math.max(5, limit - 10)),
-      ]);
-
-      if (mbResults.status === "fulfilled" && mbResults.value.length > 0) {
-        results = mbResults.value.map((r: any) => ({
-          id: r.id,
-          title: r.title,
-          subtitle: r.artists,
-          image: r.image || "https://img.icons8.com/color/512/music-record.png",
-          source: "musicbrainz",
-          mbid: r.id,
-        }));
-      }
-
-      // Append yt-dlp results only if we're short on hits
-      if (results.length < limit && ytResults.status === "fulfilled" && ytResults.value) {
-        const ytIds = new Set(results.map(r => r.id));
-        results = [...results, ...(ytResults.value as SearchResultItem[]).filter(r => !ytIds.has(r.id))];
-      }
-    } else {
-      // ── Hindi: JioSaavn is primary, fast and reliable ───────────────────────
-      results = (await searchJioSaavn(query, Math.max(limit, 30))) as SearchResultItem[];
-
-      // Only call yt-dlp if JioSaavn returns very few results
-      if (results.length < 5) {
-        const ytResults = await getYtDlpMetadata(`${query} hindi song official`, Math.max(5, limit));
-        const jioIds = new Set(results.map(r => r.id));
-        results = [...results, ...(ytResults as SearchResultItem[]).filter(r => !jioIds.has(r.id))];
-      }
-    }
+    // JioSaavn only (Hindi and English tabs both search JioSaavn; audio comes from its CDN)
+    let results = (await searchJioSaavn(query, Math.max(limit, 30))) as SearchResultItem[];
 
     results = filterOfficialOnly(results, query);
     const sliced = results.slice(0, limit);

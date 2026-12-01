@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { Heart, Home, Library, ListMusic, PlusCircle, Search, X, DownloadCloud } from "lucide-react";
 import clsx from "clsx";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMusic } from "@/context/MusicContext";
 import styles from "./Sidebar.module.css";
 
@@ -16,6 +16,7 @@ type SidebarProps = {
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const { createPlaylist } = useMusic();
 
@@ -37,7 +38,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     if (!name) return;
     const id = createPlaylist(name);
     closeIfOpen();
-    router.push(`/playlists/${id}`);
+    router.push(`/playlists/view?id=${encodeURIComponent(id)}`);
   };
 
   const isPlaylistsActive = pathname === "/playlists" || pathname.startsWith("/playlists/");
@@ -94,7 +95,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
         <nav className={styles.section} aria-label="Your Playlist">
           <p className={styles.sectionTitle}>Your Playlist</p>
           <NavItem href="/playlists" icon={<ListMusic size={20} />} label="Playlists" active={isPlaylistsActive} onSelect={closeIfOpen} />
-          <NavItem href="/playlists/liked" icon={<Heart size={20} />} label="Liked Songs" active={pathname === "/playlists/liked"} onSelect={closeIfOpen} />
+          <NavItem href="/playlists/view?id=liked" icon={<Heart size={20} />} label="Liked Songs" active={pathname === "/playlists/view" && searchParams?.get("id") === "liked"} onSelect={closeIfOpen} />
           <NavItem icon={<PlusCircle size={20} />} label="Create New" onSelect={openCreatePlaylist} />
         </nav>
       </aside>
